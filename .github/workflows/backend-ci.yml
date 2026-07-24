@@ -1,0 +1,47 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      # PRD §12: trade grouping, P&L/R computation, and session-date
+      # assignment are the three modules that must be right — everything
+      # else in the UI is downstream of them. Coverage stays uniform across
+      # the suite; those three just have the most to lose from a regression.
+      - name: Test (pytest)
+        run: pytest -q --cov=app --cov-report=term-missing
+
+      - name: Verify Alembic migration chain applies cleanly
+        run: |
+          rm -f _ci_migration_check.db
+          DATABASE_URL="sqlite:///./_ci_migration_check.db" python -c "
+          from alembic.config import Config
+          from alembic import command
+          command.upgrade(Config('alembic.ini'), 'head')
+          "
+          rm -f _ci_migration_check.db

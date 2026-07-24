@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(py -0p)",
+      "Bash(\"/c/Python313/python\" -m venv .venv)",
+      "Bash(./.venv/Scripts/python.exe -m pip install --upgrade pip -q)",
+      "Bash(./.venv/Scripts/python.exe -m pip install -e \".[dev]\" -q)",
+      "Bash(./.venv/Scripts/python.exe -m pip list)",
+      "Bash(./.venv/Scripts/python.exe -c ' *)",
+      "Bash(docker --version)",
+      "Bash(./.venv/Scripts/python.exe -c \"import uuid; print\\(uuid.uuid4\\(\\).hex[:12]\\)\")",
+      "Bash(DATABASE_URL=sqlite:///./_migration_check.db ./.venv/Scripts/python.exe -c ' *)",
+      "Bash(rm -f _migration_check.db)",
+      "Bash(./.venv/Scripts/python.exe -m pytest tests/test_grouping.py -q)",
+      "Bash(./.venv/Scripts/python.exe -m pytest tests/test_pnl.py -q)",
+      "Bash(./.venv/Scripts/python.exe -m pytest tests/test_session.py -q)",
+      "Bash(./.venv/Scripts/python.exe -m pytest -q --cov=app --cov-report=term-missing)",
+      "Bash(./.venv/Scripts/python.exe -m pytest -q)"
+    ]
+  }
+}

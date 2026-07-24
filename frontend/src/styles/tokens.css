@@ -1,0 +1,92 @@
+/* Design tokens — PRD §6. Dark-first; light mode is a v2 concern.
+   Never pure black (#000 against light text causes halation). Elevation is
+   expressed via borders, not shadows — shadows read as noise on dark surfaces. */
+
+:root {
+  --bg-canvas: #0b0d10;
+  --bg-surface: #151a1f;
+  --bg-elevated: #1c2229;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --text-primary: #e8eaed;
+  --text-secondary: #9ba3ae;
+  --text-muted: #5f6b77;
+  --win: #4ade80;
+  --loss: #f87171;
+  --accent: #60a5fa;
+
+  --font-ui: 'Inter', 'Geist', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Geist Mono', ui-monospace, monospace;
+
+  /* Scale: 12 / 13 / 14 / 16 / 22 / 28. Line height 1.5 body, 1.2 headings. */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --leading-body: 1.5;
+  --leading-heading: 1.2;
+
+  --content-max-width: 1440px;
+}
+
+/* [1.1] Colourblind palette toggle (PRD §6): blue/amber instead of
+   green/red — ~8% of men cannot reliably distinguish the default. Toggled
+   by setting data-palette="colourblind" on <html>, persisted like the
+   density/R-$ toggles. */
+:root[data-palette='colourblind'] {
+  --win: #38bdf8;
+  --loss: #fbbf24;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: var(--leading-heading);
+  font-weight: 500; /* never 600+ per PRD §6 */
+}
+
+/* Numbers: tabular-nums everywhere a number appears — the single
+   highest-leverage typography detail in the whole spec (PRD §6). Non-tabular
+   figures make decimal points jitter row-to-row in a P&L column. */
+.tabular-nums,
+.font-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-price {
+  font-family: var(--font-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

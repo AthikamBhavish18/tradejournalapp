@@ -1,0 +1,52 @@
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "gen:api:schema": "../backend/.venv/Scripts/python -c \"import json; from app.main import app; json.dump(app.openapi(), open('../frontend/openapi.json', 'w'), indent=2)\"",
+    "gen:api:types": "openapi-typescript openapi.json -o src/lib/api-types.ts",
+    "gen:api": "npm run gen:api:schema && npm run gen:api:types"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.21",
+    "@radix-ui/react-label": "^2.1.13",
+    "@radix-ui/react-popover": "^1.1.21",
+    "@radix-ui/react-select": "^2.3.5",
+    "@radix-ui/react-tabs": "^1.1.19",
+    "@radix-ui/react-tooltip": "^1.2.14",
+    "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-query": "^5.101.4",
+    "@tanstack/react-table": "^8.21.3",
+    "@tanstack/react-virtual": "^3.14.8",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "date-fns-tz": "^3.2.0",
+    "lightweight-charts": "^5.2.0",
+    "lucide-react": "^1.26.0",
+    "openapi-fetch": "^0.17.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-is": "^19.2.8",
+    "react-router-dom": "^7.18.1",
+    "recharts": "^3.10.0",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss": "^4.3.3",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.2",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "openapi-typescript": "^7.13.0",
+    "oxlint": "^1.71.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.1.1"
+  }
+}

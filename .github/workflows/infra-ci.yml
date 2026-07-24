@@ -1,0 +1,40 @@
+name: Infra CI
+
+# Validates the CDK app synthesizes to valid CloudFormation — it never
+# deploys. `cdk deploy` needs real AWS credentials and provisions billable
+# resources; that stays a manual, deliberate step a human runs themselves
+# (see infra/README.md), not something CI does on merge.
+
+on:
+  push:
+    branches: [main]
+    paths: ["infra/**", "backend/**", ".github/workflows/infra-ci.yml"]
+  pull_request:
+    paths: ["infra/**", "backend/**", ".github/workflows/infra-ci.yml"]
+
+defaults:
+  run:
+    working-directory: infra
+
+jobs:
+  synth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: infra/requirements.txt
+
+      - name: Install CDK dependencies
+        run: pip install -r requirements.txt
+
+      # The Compute stack builds the backend's Lambda container image as
+      # part of synthesizing its asset — this is also, incidentally, a
+      # build check on backend/Dockerfile. ubuntu-latest ships Docker.
+      - name: cdk synth (dummy alert_email — this only synthesizes, never deploys)
+        env:
+          CDK_CONTEXT_JSON: '{"alert_email":"ci@example.com"}'
+        run: python app.py
