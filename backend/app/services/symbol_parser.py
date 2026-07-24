@@ -20,6 +20,7 @@ can route the row to the import review queue instead of failing the batch.
 
 from __future__ import annotations
 
+import datetime as dt
 import re
 from dataclasses import dataclass
 
@@ -46,7 +47,20 @@ def _root_alternation(roots: set[str]) -> str:
 
 
 def _normalize_year(raw_year: str) -> str:
-    return raw_year[-2:] if len(raw_year) == 4 else raw_year
+    if len(raw_year) == 4:
+        return raw_year[-2:]
+    if len(raw_year) == 1:
+        # Tradovate's Performance export reports a single-digit year
+        # (MNQU6 = Sep 2026) rather than the usual 2-digit form (MNQU26).
+        # Pivot to the current decade — a bare digit more than a year in
+        # the past almost certainly means the *next* decade's contract,
+        # since futures symbols never point far into the past.
+        now_year = dt.datetime.now(dt.timezone.utc).year
+        candidate = (now_year // 10) * 10 + int(raw_year)
+        if candidate < now_year - 1:
+            candidate += 10
+        return f"{candidate % 100:02d}"
+    return raw_year
 
 
 def parse_symbol(raw: str, futures_roots: set[str], forex_roots: set[str]) -> ParsedSymbol:
@@ -64,14 +78,15 @@ def parse_symbol(raw: str, futures_roots: set[str], forex_roots: set[str]) -> Pa
         raise SymbolParseError(f"unrecognised symbol: {raw!r}")
     roots_pattern = _root_alternation(futures_roots)
 
-    # NQH26, NQH2026, MGCZ25 — root immediately followed by a month code and year
-    m = re.match(rf"^({roots_pattern})([{MONTH_CODES}])(\d{{2}}|\d{{4}})$", s)
+    # NQH26, NQH2026, MGCZ25, MNQU6 (Tradovate's Performance export uses a
+    # single-digit year) — root immediately followed by a month code and year
+    m = re.match(rf"^({roots_pattern})([{MONTH_CODES}])(\d{{1,2}}|\d{{4}})$", s)
     if m:
         root, month_code, year = m.group(1), m.group(2), m.group(3)
         return ParsedSymbol(root_symbol=root, contract_symbol=f"{root}{month_code}{_normalize_year(year)}")
 
     # "NQ 03-26" — root, space, numeric month, dash, year
-    m = re.match(rf"^({roots_pattern})\s+(\d{{1,2}})-(\d{{2}}|\d{{4}})$", s)
+    m = re.match(rf"^({roots_pattern})\s+(\d{{1,2}})-(\d{{1,2}}|\d{{4}})$", s)
     if m:
         root, month_num_s, year = m.group(1), m.group(2), m.group(3)
         month_num = int(month_num_s)
@@ -81,7 +96,7 @@ def parse_symbol(raw: str, futures_roots: set[str], forex_roots: set[str]) -> Pa
         return ParsedSymbol(root_symbol=root, contract_symbol=f"{root}{month_code}{_normalize_year(year)}")
 
     # "NQ MAR26" — root, space, three-letter month name, year
-    m = re.match(rf"^({roots_pattern})\s+([A-Z]{{3}})(\d{{2}}|\d{{4}})$", s)
+    m = re.match(rf"^({roots_pattern})\s+([A-Z]{{3}})(\d{{1,2}}|\d{{4}})$", s)
     if m:
         root, month_name, year = m.group(1), m.group(2), m.group(3)
         if month_name not in MONTH_NAME_TO_NUMBER:

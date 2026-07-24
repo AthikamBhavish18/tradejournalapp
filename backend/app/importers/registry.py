@@ -6,10 +6,13 @@ from app.importers.base import ImporterAdapter
 from app.importers.mt5 import Mt5Adapter
 from app.importers.ninjatrader import NinjaTraderAdapter
 from app.importers.tradovate import TradovateAdapter
+from app.importers.tradovate_performance import TradovatePerformanceAdapter
 
 # generic_csv is deliberately excluded — it never auto-detects (PRD §4) and
 # is only reachable via an explicit user column-mapping step, not this registry.
-ADAPTERS: list[type[ImporterAdapter]] = [TradovateAdapter, NinjaTraderAdapter, Mt5Adapter]  # type: ignore[list-item]
+ADAPTERS: list[type[ImporterAdapter]] = [
+    TradovateAdapter, TradovatePerformanceAdapter, NinjaTraderAdapter, Mt5Adapter,
+]  # type: ignore[list-item]
 
 _BY_SOURCE_NAME: dict[str, type[ImporterAdapter]] = {a.source_name: a for a in ADAPTERS}  # type: ignore[misc]
 

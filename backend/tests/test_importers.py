@@ -6,6 +6,7 @@ from app.importers.mt5 import Mt5Adapter
 from app.importers.ninjatrader import NinjaTraderAdapter
 from app.importers.registry import ADAPTERS, detect_adapter, get_adapter
 from app.importers.tradovate import TradovateAdapter
+from app.importers.tradovate_performance import TradovatePerformanceAdapter
 from app.models.enums import Side
 
 # ---------------------------------------------------------------------------
@@ -40,6 +41,65 @@ def test_tradovate_parse():
 def test_tradovate_skips_malformed_rows_without_crashing():
     csv_text = "Symbol,B/S,Qty,Price,Fill Time\nNQZ26,Buy,not-a-number,20000,06/10/2026 09:30:00\n"
     assert TradovateAdapter.parse(csv_text) == []
+
+
+# ---------------------------------------------------------------------------
+# Tradovate Performance (already-paired round-trip trades, not raw fills)
+# ---------------------------------------------------------------------------
+
+TRADOVATE_PERFORMANCE_CSV = (
+    "symbol,priceFormat,priceFormatType,tickSize,buyFillId,sellFillId,qty,buyPrice,sellPrice,pnl,"
+    "boughtTimestamp,soldTimestamp,duration\n"
+    "MNQU6,-2,0,0.25,5.89E+11,5.89E+11,3,28607.75,28545.25,($375.00),07/24/2026 12:11:41,"
+    "07/24/2026 12:46:22,51min 2sec\n"
+    "MGCQ6,-1,0,0.1,5.89E+11,5.89E+11,3,4056.7,4049.2,$225.00,07/24/2026 09:00:00,"
+    "07/24/2026 10:27:00,1h 27min\n"
+)
+
+
+def test_tradovate_performance_detect():
+    assert TradovatePerformanceAdapter.detect(
+        ["symbol", "buyFillId", "sellFillId", "qty", "buyPrice", "sellPrice", "boughtTimestamp", "soldTimestamp"]
+    )
+    assert not TradovatePerformanceAdapter.detect(["Symbol", "B/S", "Qty", "Price", "Fill Time"])
+
+
+def test_tradovate_performance_splits_each_row_into_two_fills():
+    rows = TradovatePerformanceAdapter.parse(TRADOVATE_PERFORMANCE_CSV)
+    assert len(rows) == 4  # 2 input rows x 2 fills each
+
+    buy, sell = rows[0], rows[1]
+    assert buy.raw_symbol == "MNQU6"
+    assert buy.side == Side.BUY
+    assert buy.quantity == Decimal("3")
+    assert buy.price == Decimal("28607.75")
+    assert buy.executed_at == dt.datetime(2026, 7, 24, 12, 11, 41)
+    assert buy.external_id == "5.89E+11"
+
+    assert sell.raw_symbol == "MNQU6"
+    assert sell.side == Side.SELL
+    assert sell.price == Decimal("28545.25")
+    assert sell.executed_at == dt.datetime(2026, 7, 24, 12, 46, 22)
+
+
+def test_tradovate_performance_infers_short_from_sold_before_bought():
+    # a short: opened by selling first, closed by buying back later
+    csv_text = (
+        "symbol,buyFillId,sellFillId,qty,buyPrice,sellPrice,boughtTimestamp,soldTimestamp\n"
+        "NQZ26,B1,S1,1,20050,20000,07/24/2026 10:00:00,07/24/2026 09:30:00\n"
+    )
+    rows = TradovatePerformanceAdapter.parse(csv_text)
+    assert len(rows) == 2
+    sell, buy = sorted(rows, key=lambda r: r.executed_at)
+    assert sell.side == Side.SELL
+    assert sell.executed_at == dt.datetime(2026, 7, 24, 9, 30, 0)
+    assert buy.side == Side.BUY
+    assert buy.executed_at == dt.datetime(2026, 7, 24, 10, 0, 0)
+
+
+def test_tradovate_performance_skips_malformed_rows_without_crashing():
+    csv_text = "symbol,buyFillId,sellFillId,qty,buyPrice,sellPrice,boughtTimestamp,soldTimestamp\nNQZ26,B1,S1,not-a-number,20050,20000,07/24/2026 10:00:00,07/24/2026 09:30:00\n"
+    assert TradovatePerformanceAdapter.parse(csv_text) == []
 
 
 # ---------------------------------------------------------------------------
@@ -130,6 +190,10 @@ def test_generic_csv_parse_with_mapping():
 
 def test_registry_detects_correct_adapter_per_source():
     assert detect_adapter(["Symbol", "B/S", "Qty", "Price", "Fill Time"]) is TradovateAdapter
+    assert (
+        detect_adapter(["symbol", "buyFillId", "sellFillId", "qty", "buyPrice", "sellPrice", "boughtTimestamp", "soldTimestamp"])
+        is TradovatePerformanceAdapter
+    )
     assert detect_adapter(["Instrument", "Action", "Quantity", "Price", "Time"]) is NinjaTraderAdapter
     assert detect_adapter(["Time", "Deal", "Symbol", "Type", "Volume", "Price"]) is Mt5Adapter
 
@@ -140,6 +204,7 @@ def test_registry_returns_none_for_unknown_headers():
 
 def test_registry_get_by_source_name():
     assert get_adapter("tradovate") is TradovateAdapter
+    assert get_adapter("tradovate_performance") is TradovatePerformanceAdapter
     assert get_adapter("mt5") is Mt5Adapter
     assert get_adapter("nonexistent") is None
 

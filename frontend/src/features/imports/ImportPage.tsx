@@ -19,7 +19,8 @@ import { formatPrice, formatQuantity } from '@/lib/formatters'
 // state rather than trusting what the client saw a moment ago.
 const SOURCES = [
   { value: 'auto', label: 'Auto-detect from headers' },
-  { value: 'tradovate', label: 'Tradovate' },
+  { value: 'tradovate', label: 'Tradovate (Fills export)' },
+  { value: 'tradovate_performance', label: 'Tradovate (Performance export)' },
   { value: 'ninjatrader', label: 'NinjaTrader' },
   { value: 'mt5', label: 'MetaTrader 5' },
 ]
