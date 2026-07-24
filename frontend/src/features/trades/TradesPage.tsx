@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Plus, X } from 'lucide-react'
+import { Hash, Plus, Scale, Target, TrendingUp, X } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { useAccounts } from '@/lib/account-context'
 import { useAccountStats, useTrades } from '@/features/trades/api'
@@ -12,6 +12,7 @@ import { useLocalStorageState } from '@/lib/use-local-storage'
 import { cn } from '@/lib/cn'
 import { formatMoney, formatPercent, formatR } from '@/lib/formatters'
 import { formatSessionDate } from '@/lib/dates'
+import { STAT_TILE_ICON_COLORS } from '@/lib/series-colors'
 
 export function TradesPage() {
   const { selectedAccountId, selectedAccount } = useAccounts()
@@ -71,12 +72,29 @@ export function TradesPage() {
             value={useR ? formatR(stats.net_r) : formatMoney(stats.net_pnl)}
             tone={Number(useR ? (stats.net_r ?? 0) : stats.net_pnl) > 0 ? 'win' : 'loss'}
           />
-          <StatTile label="Win rate" value={formatPercent(stats.win_rate)} />
-          <StatTile label="Trades" value={String(stats.trade_count)} />
-          <StatTile label="Expectancy" value={formatR(stats.expectancy_r)} />
+          <StatTile
+            label="Win rate"
+            value={formatPercent(stats.win_rate)}
+            icon={Target}
+            iconColor={STAT_TILE_ICON_COLORS.winRate}
+          />
+          <StatTile
+            label="Trades"
+            value={String(stats.trade_count)}
+            icon={Hash}
+            iconColor={STAT_TILE_ICON_COLORS.trades}
+          />
+          <StatTile
+            label="Expectancy"
+            value={formatR(stats.expectancy_r)}
+            icon={TrendingUp}
+            iconColor={STAT_TILE_ICON_COLORS.expectancy}
+          />
           <StatTile
             label="Profit factor"
             value={stats.profit_factor === null ? '—' : Number(stats.profit_factor).toFixed(2)}
+            icon={Scale}
+            iconColor={STAT_TILE_ICON_COLORS.profitFactor}
           />
           {stats.trades_missing_stop > 0 && (
             <StatTile label="Missing stop data" value={`${stats.trades_missing_stop} trades`} tone="loss" />

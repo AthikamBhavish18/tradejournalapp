@@ -3,23 +3,27 @@ import { useNavigate, type NavigateFunction } from 'react-router-dom'
 import { Calculator, HeartPulse, LayoutDashboard, LineChart, ListChecks, NotebookText, Plus, Upload } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/cn'
+import { NAV_ICON_COLORS } from '@/lib/series-colors'
 
 type Command = {
   id: string
   label: string
   icon: React.ComponentType<{ className?: string }>
+  color: string
   run: (navigate: NavigateFunction) => void
 }
 
+// Icon colors mirror the sidebar's fixed nav mapping (same slot per
+// destination) so a symbol means the same thing in both places.
 const COMMANDS: Command[] = [
-  { id: 'new-trade', label: 'New trade', icon: Plus, run: (navigate) => navigate('/trades?new=1') },
-  { id: 'dashboard', label: 'Go to Dashboard', icon: LayoutDashboard, run: (navigate) => navigate('/dashboard') },
-  { id: 'trades', label: 'Go to Trade log', icon: ListChecks, run: (navigate) => navigate('/trades') },
-  { id: 'import', label: 'Go to Import', icon: Upload, run: (navigate) => navigate('/import') },
-  { id: 'analytics', label: 'Go to Edge report', icon: LineChart, run: (navigate) => navigate('/analytics') },
-  { id: 'playbooks', label: 'Go to Playbooks', icon: NotebookText, run: (navigate) => navigate('/playbooks') },
-  { id: 'account-health', label: 'Go to Account health', icon: HeartPulse, run: (navigate) => navigate('/account-health') },
-  { id: 'calculator', label: 'Go to Position size calculator', icon: Calculator, run: (navigate) => navigate('/calculator') },
+  { id: 'new-trade', label: 'New trade', icon: Plus, color: 'text-accent', run: (navigate) => navigate('/trades?new=1') },
+  { id: 'dashboard', label: 'Go to Dashboard', icon: LayoutDashboard, color: NAV_ICON_COLORS[0], run: (navigate) => navigate('/dashboard') },
+  { id: 'trades', label: 'Go to Trade log', icon: ListChecks, color: NAV_ICON_COLORS[1], run: (navigate) => navigate('/trades') },
+  { id: 'import', label: 'Go to Import', icon: Upload, color: NAV_ICON_COLORS[2], run: (navigate) => navigate('/import') },
+  { id: 'analytics', label: 'Go to Edge report', icon: LineChart, color: NAV_ICON_COLORS[3], run: (navigate) => navigate('/analytics') },
+  { id: 'playbooks', label: 'Go to Playbooks', icon: NotebookText, color: NAV_ICON_COLORS[4], run: (navigate) => navigate('/playbooks') },
+  { id: 'account-health', label: 'Go to Account health', icon: HeartPulse, color: NAV_ICON_COLORS[5], run: (navigate) => navigate('/account-health') },
+  { id: 'calculator', label: 'Go to Position size calculator', icon: Calculator, color: NAV_ICON_COLORS[6], run: (navigate) => navigate('/calculator') },
 ]
 
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -87,7 +91,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                     index === activeIndex ? 'bg-elevated text-ink' : 'text-ink-secondary',
                   )}
                 >
-                  <command.icon className="h-4 w-4 shrink-0" />
+                  <command.icon className={cn('h-4 w-4 shrink-0', command.color)} />
                   {command.label}
                 </button>
               </li>

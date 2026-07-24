@@ -6,6 +6,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { NewAccountModal } from '@/features/accounts/NewAccountModal'
 import { EditAccountModal } from '@/features/accounts/EditAccountModal'
+import { ACCOUNT_KIND_DOT } from '@/lib/series-colors'
+import { cn } from '@/lib/cn'
 
 const KIND_LABELS: Record<string, string> = {
   eval: 'Evaluation',
@@ -48,7 +50,8 @@ export function AccountSwitcher() {
               <SelectItem key={account.id} value={String(account.id)}>
                 <span className="flex flex-col items-start">
                   <span>{account.name}</span>
-                  <span className="text-xs text-ink-muted">
+                  <span className="flex items-center gap-1.5 text-xs text-ink-muted">
+                    <span className={cn('h-1.5 w-1.5 rounded-full', ACCOUNT_KIND_DOT[account.kind] ?? 'bg-ink-muted')} />
                     {KIND_LABELS[account.kind] ?? account.kind} · {account.broker}
                   </span>
                 </span>

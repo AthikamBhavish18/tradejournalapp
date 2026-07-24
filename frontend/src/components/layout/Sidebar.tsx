@@ -6,9 +6,13 @@ import { AccountSwitcher } from '@/features/accounts/AccountSwitcher'
 import { AccountHealthStrip } from '@/features/accounts/AccountHealthStrip'
 import { Button } from '@/components/ui/button'
 import { useOpenCommandPalette } from '@/lib/command-palette-context'
+import { NAV_ICON_COLORS } from '@/lib/series-colors'
 
 // Journal/Import land here in their own phases (PRD §9 Phase 4) without
-// touching the shell itself.
+// touching the shell itself. Each item's icon carries a fixed categorical
+// color (dataviz skill: identity, not rank) — the label text stays on the
+// usual ink tokens regardless of active state, so color marks the section,
+// not "read vs unread."
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/trades', label: 'Trade log', icon: ListChecks },
@@ -17,7 +21,7 @@ const NAV_ITEMS = [
   { to: '/playbooks', label: 'Playbooks', icon: NotebookText },
   { to: '/account-health', label: 'Account health', icon: HeartPulse },
   { to: '/calculator', label: 'Position size', icon: Calculator },
-]
+].map((item, i) => ({ ...item, color: NAV_ICON_COLORS[i] }))
 
 const COLLAPSED_KEY = 'trade-journal:sidebar-collapsed'
 
@@ -77,7 +81,7 @@ export function Sidebar() {
       {!collapsed && <AccountHealthStrip />}
 
       <nav className="flex flex-1 flex-col gap-1 p-2">
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+        {NAV_ITEMS.map(({ to, label, icon: Icon, color }) => (
           <NavLink
             key={to}
             to={to}
@@ -89,7 +93,7 @@ export function Sidebar() {
               )
             }
           >
-            <Icon className="h-4 w-4 shrink-0" />
+            <Icon className={cn('h-4 w-4 shrink-0', color)} />
             {!collapsed && <span className="truncate">{label}</span>}
           </NavLink>
         ))}

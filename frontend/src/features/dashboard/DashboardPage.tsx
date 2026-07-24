@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Scale, Target, TrendingUp } from 'lucide-react'
 import { useAccounts } from '@/lib/account-context'
 import { useAccountStats } from '@/features/trades/api'
 import { useCalendar, useEdgeReport, useEquityCurve } from '@/features/analytics/api'
@@ -13,6 +13,7 @@ import { BehaviorPanel } from '@/features/dashboard/BehaviorPanel'
 import { WhatIfSimulator } from '@/features/dashboard/WhatIfSimulator'
 import { useLocalStorageState } from '@/lib/use-local-storage'
 import { formatMoney, formatPercent, formatR } from '@/lib/formatters'
+import { STAT_TILE_ICON_COLORS } from '@/lib/series-colors'
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -70,11 +71,23 @@ export function DashboardPage() {
             value={useR ? formatR(stats.net_r) : formatMoney(stats.net_pnl)}
             tone={Number(useR ? (stats.net_r ?? 0) : stats.net_pnl) > 0 ? 'win' : 'loss'}
           />
-          <StatTile label="Win rate" value={formatPercent(stats.win_rate)} />
-          <StatTile label="Expectancy" value={formatR(stats.expectancy_r)} />
+          <StatTile
+            label="Win rate"
+            value={formatPercent(stats.win_rate)}
+            icon={Target}
+            iconColor={STAT_TILE_ICON_COLORS.winRate}
+          />
+          <StatTile
+            label="Expectancy"
+            value={formatR(stats.expectancy_r)}
+            icon={TrendingUp}
+            iconColor={STAT_TILE_ICON_COLORS.expectancy}
+          />
           <StatTile
             label="Profit factor"
             value={stats.profit_factor === null ? '—' : Number(stats.profit_factor).toFixed(2)}
+            icon={Scale}
+            iconColor={STAT_TILE_ICON_COLORS.profitFactor}
           />
           <StatTile
             label="Max drawdown"

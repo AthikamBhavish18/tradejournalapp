@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { formatMoney, formatPrice, formatQuantity, formatR } from '@/lib/formatters'
 import { formatDateTime, formatHoldTime, formatSessionLabel } from '@/lib/dates'
 import { cn } from '@/lib/cn'
+import { SESSION_DOT } from '@/lib/series-colors'
 
 const columnHelper = createColumnHelper<Trade>()
 
@@ -46,7 +47,15 @@ export function buildColumns(useR: boolean) {
     columnHelper.accessor('session', {
       header: 'Session',
       size: 130,
-      cell: (info) => <span className="text-ink-secondary">{formatSessionLabel(info.getValue())}</span>,
+      cell: (info) => {
+        const session = info.getValue()
+        return (
+          <span className="flex items-center gap-1.5 text-ink-secondary">
+            {session && <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', SESSION_DOT[session] ?? 'bg-ink-muted')} />}
+            {formatSessionLabel(session)}
+          </span>
+        )
+      },
     }),
     columnHelper.accessor('opened_at', {
       header: 'Opened',

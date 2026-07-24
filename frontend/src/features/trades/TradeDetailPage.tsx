@@ -13,12 +13,20 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatMoney, formatPrice, formatQuantity, formatR, formatTicks, trimForEditing } from '@/lib/formatters'
 import { formatDateTime, formatHoldTime, formatSessionDate, formatSessionLabel } from '@/lib/dates'
 import { cn } from '@/lib/cn'
+import { SESSION_DOT } from '@/lib/series-colors'
 
-function Metric({ label, value, tone }: { label: string; value: string; tone?: 'win' | 'loss' }) {
+function Metric({ label, value, tone, dotColor }: { label: string; value: string; tone?: 'win' | 'loss'; dotColor?: string }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="text-xs text-ink-muted">{label}</span>
-      <span className={cn('font-price tabular-nums text-lg', tone === 'win' && 'text-win', tone === 'loss' && 'text-loss')}>
+      <span
+        className={cn(
+          'flex items-center gap-1.5 font-price tabular-nums text-lg',
+          tone === 'win' && 'text-win',
+          tone === 'loss' && 'text-loss',
+        )}
+      >
+        {dotColor && <span className={cn('h-2 w-2 shrink-0 rounded-full', dotColor)} />}
         {value}
       </span>
     </div>
@@ -100,7 +108,11 @@ export function TradeDetailPage() {
         <Metric label="Avg exit" value={formatPrice(trade.avg_exit)} />
         <Metric label="Quantity" value={formatQuantity(trade.max_quantity)} />
         <Metric label="Hold time" value={formatHoldTime(trade.hold_seconds)} />
-        <Metric label="Session" value={formatSessionLabel(trade.session)} />
+        <Metric
+          label="Session"
+          value={formatSessionLabel(trade.session)}
+          dotColor={trade.session ? (SESSION_DOT[trade.session] ?? 'bg-ink-muted') : undefined}
+        />
         <Metric label="Session date" value={formatSessionDate(trade.session_date)} />
         <Metric label="Entry slippage" value={formatTicks(trade.entry_slippage_ticks)} />
         <Metric label="Slippage cost" value={formatR(trade.entry_slippage_r)} />

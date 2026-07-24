@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { AlertTriangle, BarChart3, CalendarClock, Target, TrendingDown, type LucideIcon } from 'lucide-react'
 import { useAccounts } from '@/lib/account-context'
 import {
   useAccountHealth,
@@ -24,18 +25,29 @@ import { formatMoney, formatPercent } from '@/lib/formatters'
 import { formatSessionDate } from '@/lib/dates'
 import { cn } from '@/lib/cn'
 
+// Identity icons only — danger stays on the card's own border/text color
+// (dataviz skill: status color never doubles as a categorical mark).
+const HEALTH_CARD_COLORS = ['text-series-1', 'text-series-2', 'text-series-4', 'text-series-7'] as const
+
 function HealthCard({
   title,
   danger,
+  icon: Icon,
+  iconColor,
   children,
 }: {
   title: string
   danger?: boolean
+  icon?: LucideIcon
+  iconColor?: string
   children: React.ReactNode
 }) {
   return (
     <div className={cn('rounded-lg border bg-surface p-4', danger ? 'border-loss/30' : 'border-hairline')}>
-      <h3 className="mb-3 text-sm font-medium text-ink">{title}</h3>
+      <h3 className="mb-3 flex items-center gap-1.5 text-sm font-medium text-ink">
+        {Icon && <Icon className={cn('h-4 w-4 shrink-0', iconColor)} />}
+        {title}
+      </h3>
       {children}
     </div>
   )
@@ -220,7 +232,7 @@ export function AccountHealthPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {dd && (
-          <HealthCard title="Trailing drawdown" danger={ddDanger}>
+          <HealthCard title="Trailing drawdown" danger={ddDanger} icon={TrendingDown} iconColor={HEALTH_CARD_COLORS[0]}>
             <div className="mb-2 flex items-baseline gap-2">
               <span className={cn('font-price text-2xl tabular-nums', ddDanger ? 'text-loss' : 'text-ink')}>
                 {formatMoney(dd.distance_to_floor)}
@@ -257,7 +269,7 @@ export function AccountHealthPage() {
         )}
 
         {health.daily_loss && (
-          <HealthCard title="Daily loss" danger={dailyLossDanger}>
+          <HealthCard title="Daily loss" danger={dailyLossDanger} icon={CalendarClock} iconColor={HEALTH_CARD_COLORS[1]}>
             <div className="mb-2 flex items-baseline gap-2">
               <span className={cn('font-price text-2xl tabular-nums', dailyLossDanger ? 'text-loss' : 'text-ink')}>
                 {formatMoney(health.daily_loss.loss_today)}
@@ -275,7 +287,7 @@ export function AccountHealthPage() {
         )}
 
         {health.profit_target && (
-          <HealthCard title="Profit target">
+          <HealthCard title="Profit target" icon={Target} iconColor={HEALTH_CARD_COLORS[2]}>
             <div className="mb-2 flex items-baseline gap-2">
               <span className="font-price text-2xl tabular-nums text-ink">{formatMoney(health.profit_target.current_profit)}</span>
               <span className="text-xs text-ink-muted">of {formatMoney(health.profit_target.target)}</span>
@@ -288,7 +300,12 @@ export function AccountHealthPage() {
         )}
 
         {health.consistency && (
-          <HealthCard title="Consistency" danger={!health.consistency.is_compliant}>
+          <HealthCard
+            title="Consistency"
+            danger={!health.consistency.is_compliant}
+            icon={BarChart3}
+            iconColor={HEALTH_CARD_COLORS[3]}
+          >
             {health.consistency.worst_day_date ? (
               <>
                 <div className="mb-2 flex items-center gap-2">
@@ -315,7 +332,7 @@ export function AccountHealthPage() {
       {(health.contract_violations.length > 0 || health.correlated_exposure.length > 0) && (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {health.contract_violations.length > 0 && (
-            <HealthCard title="Contract limit violations" danger>
+            <HealthCard title="Contract limit violations" danger icon={AlertTriangle} iconColor="text-loss">
               <ul className="flex flex-col gap-1 text-sm">
                 {health.contract_violations.map((v) => (
                   <li key={v.trade_id} className="flex justify-between text-ink-secondary">
@@ -327,7 +344,7 @@ export function AccountHealthPage() {
             </HealthCard>
           )}
           {health.correlated_exposure.length > 0 && (
-            <HealthCard title="Concurrent correlated exposure" danger>
+            <HealthCard title="Concurrent correlated exposure" danger icon={AlertTriangle} iconColor="text-loss">
               <ul className="flex flex-col gap-1 text-sm">
                 {health.correlated_exposure.map((g) => (
                   <li key={g.correlation_group} className="flex justify-between text-ink-secondary">
