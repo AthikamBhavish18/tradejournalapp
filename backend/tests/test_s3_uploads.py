@@ -1,4 +1,5 @@
 from app.core.aws import get_s3_client
+from app.core.config import settings
 from app.services.s3_uploads import (
     create_presigned_get_url,
     create_presigned_put_url,
@@ -42,3 +43,20 @@ def test_presigned_urls_for_different_keys_never_collide():
     url1 = create_presigned_put_url(client, "test-bucket", "a.png", "image/png")
     url2 = create_presigned_put_url(client, "test-bucket", "b.png", "image/png")
     assert url1 != url2
+
+
+def test_get_s3_client_tolerates_empty_string_endpoint_url():
+    """The deployed Lambda sets S3_ENDPOINT_URL="" (empty string, not
+    unset) — botocore's create_endpoint() rejects "" outright with
+    `ValueError: Invalid endpoint:`, which previously broke every
+    presigned-upload request in production. get_s3_client must normalize
+    a falsy endpoint_url to None before handing it to boto3."""
+    original = settings.s3_endpoint_url
+    settings.s3_endpoint_url = ""
+    get_s3_client.cache_clear()
+    try:
+        client = get_s3_client()
+        assert client.meta.endpoint_url.startswith("https://s3")
+    finally:
+        settings.s3_endpoint_url = original
+        get_s3_client.cache_clear()

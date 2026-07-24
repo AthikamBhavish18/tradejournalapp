@@ -19,12 +19,17 @@ from app.core.config import settings
 
 @lru_cache
 def get_s3_client() -> BaseClient:
+    # The deployed Lambda sets S3_ENDPOINT_URL="" (empty string), not unset —
+    # botocore's create_endpoint() treats "" as a malformed override and
+    # raises `ValueError: Invalid endpoint:` rather than falling back to the
+    # real AWS endpoint, so falsy values are normalized to None here.
+    endpoint_url = settings.s3_endpoint_url or None
     return boto3.client(
         "s3",
         region_name=settings.aws_region,
-        endpoint_url=settings.s3_endpoint_url,
-        aws_access_key_id=settings.s3_access_key_id if settings.s3_endpoint_url else None,
-        aws_secret_access_key=settings.s3_secret_access_key if settings.s3_endpoint_url else None,
+        endpoint_url=endpoint_url,
+        aws_access_key_id=settings.s3_access_key_id if endpoint_url else None,
+        aws_secret_access_key=settings.s3_secret_access_key if endpoint_url else None,
         # MinIO needs path-style addressing (bucket.localhost doesn't
         # resolve); real S3 is fine with either, so this is safe everywhere.
         # Short timeout + no retries: the only client-facing caller of a real
