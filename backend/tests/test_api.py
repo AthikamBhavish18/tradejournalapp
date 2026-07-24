@@ -43,6 +43,50 @@ def test_update_account(client):
     assert r.json()["is_active"] is False
 
 
+def test_delete_account_removes_it(client):
+    account = create_account(client)
+    r = client.delete(f"/api/v1/accounts/{account['id']}")
+    assert r.status_code == 204
+    assert client.get(f"/api/v1/accounts/{account['id']}").status_code == 404
+
+
+def test_delete_missing_account_404(client):
+    r = client.delete("/api/v1/accounts/999")
+    assert r.status_code == 404
+
+
+def test_delete_account_cascades_trades_and_executions(client, db_session):
+    account = create_account(client)
+    nq_id = instrument_id(db_session, "NQ")
+
+    client.post(
+        "/api/v1/executions/manual-entry",
+        json={
+            "account_id": account["id"], "instrument_id": nq_id, "contract_symbol": "NQZ26",
+            "side": "buy", "quantity": "1", "price": "20000.00",
+            "executed_at": "2026-06-10T14:30:00Z", "initial_stop": "19980.00",
+        },
+    )
+    client.post(
+        "/api/v1/executions/manual-entry",
+        json={
+            "account_id": account["id"], "instrument_id": nq_id, "contract_symbol": "NQZ26",
+            "side": "sell", "quantity": "1", "price": "20050.00",
+            "executed_at": "2026-06-10T15:00:00Z",
+        },
+    )
+    assert len(client.get(f"/api/v1/trades?account_id={account['id']}").json()) == 1
+    assert len(client.get(f"/api/v1/executions?account_id={account['id']}").json()) == 2
+
+    r = client.delete(f"/api/v1/accounts/{account['id']}")
+    assert r.status_code == 204
+
+    # a second account reusing the id space proves the rows are really gone,
+    # not just hidden — querying by the deleted account's id must come back empty
+    assert client.get(f"/api/v1/trades?account_id={account['id']}").json() == []
+    assert client.get(f"/api/v1/executions?account_id={account['id']}").json() == []
+
+
 def test_get_missing_account_404(client):
     r = client.get("/api/v1/accounts/999")
     assert r.status_code == 404

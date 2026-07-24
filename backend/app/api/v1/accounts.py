@@ -1,11 +1,15 @@
 import datetime as dt
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.models.account import Account, PropRuleset
+from app.models.daily_stat import DailyStat
+from app.models.execution import Execution
+from app.models.journal import JournalEntry
+from app.models.trade import Trade
 from app.schemas.account import (
     AccountCreate,
     AccountRead,
@@ -87,6 +91,27 @@ def update_account(account_id: int, payload: AccountUpdate, db: Session = Depend
     db.commit()
     db.refresh(account)
     return account
+
+
+@router.delete("/accounts/{account_id}", status_code=204)
+def delete_account(account_id: int, db: Session = Depends(get_db)) -> None:
+    """Hard delete, not the is_active retirement flag — this actually
+    erases the account's history. account_id has no ON DELETE CASCADE
+    (unlike trade_id, which attachments/rule-checks/tags cascade from), so
+    children are deleted explicitly in FK-safe order: executions and trades
+    first (trade deletion cascades attachments/rule-checks/tags), then the
+    account-scoped rollups, then the account itself. Screenshot objects in
+    S3 are not cleaned up here — a known gap, not silent data loss risk."""
+    account = db.get(Account, account_id)
+    if account is None:
+        raise HTTPException(404, "account not found")
+
+    db.execute(delete(Execution).where(Execution.account_id == account_id))
+    db.execute(delete(Trade).where(Trade.account_id == account_id))
+    db.execute(delete(DailyStat).where(DailyStat.account_id == account_id))
+    db.execute(delete(JournalEntry).where(JournalEntry.account_id == account_id))
+    db.delete(account)
+    db.commit()
 
 
 @router.post("/accounts/{account_id}/drawdown-override", response_model=AccountRead)

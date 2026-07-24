@@ -5,6 +5,64 @@ import type { components } from '@/lib/api-types'
 export type AccountHealth = components['schemas']['AccountHealthResponse']
 export type PropRulesetCreate = components['schemas']['PropRulesetCreate']
 export type Account = components['schemas']['AccountRead']
+export type AccountCreate = components['schemas']['AccountCreate']
+export type AccountUpdate = components['schemas']['AccountUpdate']
+
+export function useUpdateAccount(accountId: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (payload: AccountUpdate) => {
+      const { data, error } = await api.PATCH('/api/v1/accounts/{account_id}', {
+        params: { path: { account_id: accountId } },
+        body: payload,
+      })
+      if (error) throw error
+      return data
+    },
+    onSuccess: (account) => {
+      queryClient.setQueryData<Account[]>(['accounts'], (old) =>
+        (old ?? []).map((a) => (a.id === account.id ? account : a)),
+      )
+    },
+  })
+}
+
+export function useDeleteAccount() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (accountId: number) => {
+      const { error } = await api.DELETE('/api/v1/accounts/{account_id}', { params: { path: { account_id: accountId } } })
+      if (error) throw error
+      return accountId
+    },
+    onSuccess: (accountId) => {
+      // AccountProvider's own reconciliation effect picks a new selection
+      // once the deleted id is no longer in this list — no separate
+      // setSelectedAccountId call needed here.
+      queryClient.setQueryData<Account[]>(['accounts'], (old) => (old ?? []).filter((a) => a.id !== accountId))
+    },
+  })
+}
+
+export function useCreateAccount() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (payload: AccountCreate) => {
+      const { data, error } = await api.POST('/api/v1/accounts', { body: payload })
+      if (error) throw error
+      return data
+    },
+    // Written directly into the cache (not just invalidated) so it's there
+    // in the same render as the caller's own onSuccess selecting it —
+    // AccountProvider's "snap back to a valid account" effect otherwise
+    // runs against the still-stale account list before the invalidated
+    // query has refetched, sees the new id as invalid, and immediately
+    // reverts the selection.
+    onSuccess: (account) => {
+      queryClient.setQueryData<Account[]>(['accounts'], (old) => [...(old ?? []), account])
+    },
+  })
+}
 
 export function usePropRuleset(rulesetId: number | null) {
   return useQuery({

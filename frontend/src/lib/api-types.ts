@@ -69,7 +69,17 @@ export interface paths {
         get: operations["get_account_api_v1_accounts__account_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Account
+         * @description Hard delete, not the is_active retirement flag — this actually
+         *     erases the account's history. account_id has no ON DELETE CASCADE
+         *     (unlike trade_id, which attachments/rule-checks/tags cascade from), so
+         *     children are deleted explicitly in FK-safe order: executions and trades
+         *     first (trade deletion cascades attachments/rule-checks/tags), then the
+         *     account-scoped rollups, then the account itself. Screenshot objects in
+         *     S3 are not cleaned up here — a known gap, not silent data loss risk.
+         */
+        delete: operations["delete_account_api_v1_accounts__account_id__delete"];
         options?: never;
         head?: never;
         /** Update Account */
@@ -1974,6 +1984,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["AccountRead"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_account_api_v1_accounts__account_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
