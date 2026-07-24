@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { useNavigate, type NavigateFunction } from 'react-router-dom'
-import { HeartPulse, LayoutDashboard, LineChart, ListChecks, NotebookText, Plus, Upload } from 'lucide-react'
+import { Calculator, HeartPulse, LayoutDashboard, LineChart, ListChecks, NotebookText, Plus, Upload } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/cn'
 
@@ -19,6 +19,7 @@ const COMMANDS: Command[] = [
   { id: 'analytics', label: 'Go to Edge report', icon: LineChart, run: (navigate) => navigate('/analytics') },
   { id: 'playbooks', label: 'Go to Playbooks', icon: NotebookText, run: (navigate) => navigate('/playbooks') },
   { id: 'account-health', label: 'Go to Account health', icon: HeartPulse, run: (navigate) => navigate('/account-health') },
+  { id: 'calculator', label: 'Go to Position size calculator', icon: Calculator, run: (navigate) => navigate('/calculator') },
 ]
 
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {

@@ -10,6 +10,7 @@ import { EdgeReportPage } from '@/features/analytics/EdgeReportPage'
 import { PlaybooksPage } from '@/features/playbooks/PlaybooksPage'
 import { AccountHealthPage } from '@/features/accounts/AccountHealthPage'
 import { ImportPage } from '@/features/imports/ImportPage'
+import { PositionSizeCalculatorPage } from '@/features/calculator/PositionSizeCalculatorPage'
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
               <Route path="/trades" element={<TradesPage />} />
               <Route path="/trades/:tradeId" element={<TradeDetailPage />} />
               <Route path="/import" element={<ImportPage />} />
+              <Route path="/calculator" element={<PositionSizeCalculatorPage />} />
               <Route path="/analytics" element={<EdgeReportPage />} />
               <Route path="/playbooks" element={<PlaybooksPage />} />
               <Route path="/account-health" element={<AccountHealthPage />} />

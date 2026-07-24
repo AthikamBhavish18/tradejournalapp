@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { NavLink } from 'react-router-dom'
-import { ChevronsLeft, ChevronsRight, HeartPulse, LayoutDashboard, LineChart, ListChecks, NotebookText, Search, Upload } from 'lucide-react'
+import { Calculator, ChevronsLeft, ChevronsRight, HeartPulse, LayoutDashboard, LineChart, ListChecks, NotebookText, Search, Upload } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { AccountSwitcher } from '@/features/accounts/AccountSwitcher'
 import { AccountHealthStrip } from '@/features/accounts/AccountHealthStrip'
@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { to: '/analytics', label: 'Edge report', icon: LineChart },
   { to: '/playbooks', label: 'Playbooks', icon: NotebookText },
   { to: '/account-health', label: 'Account health', icon: HeartPulse },
+  { to: '/calculator', label: 'Position size', icon: Calculator },
 ]
 
 const COLLAPSED_KEY = 'trade-journal:sidebar-collapsed'
